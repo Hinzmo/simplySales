@@ -1,0 +1,1 @@
+Product Description: "Simply sales is a CRM that is streamlined with power, speed and ease of use in mind. It keeps things organized by salesperson, so you have your personal profile and book of business when you log in, ready to go."
