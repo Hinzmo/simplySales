@@ -18,6 +18,7 @@ def create_app(config_name: str = "development"):
     config_class = config_map[config_name]
     
     app.config.from_object(config_class)
+    print("DB URI at runtime:", app.config.get("SQLALCHEMY_DATABASE_URI"))
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     
