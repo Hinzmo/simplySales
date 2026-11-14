@@ -2,10 +2,10 @@ from flask import Flask
 from app.extensions import db, migrate
 from app.routes import bp
 from app.config import Dev, Testing, Production
-from dotenv import load_dotenv
 import os
+from dotenv import load_dotenv
 
-
+load_dotenv
 app.config["JWT_SECRET"] = os.environ["JWT_SECRET"]
 def create_app(config_name: str = "development"):
     app = Flask(__name__)
