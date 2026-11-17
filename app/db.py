@@ -9,7 +9,7 @@ def init_db(app:{config}):
     
     SCHEMA =(
     """
-    CREATE TABLE IF NOT EXISTS sales_people (
+    CREATE TABLE IF NOT EXISTS users (
         user_id INTEGER PRIMARY KEY,
         name TEXT UNIQUE NOT NULL,
         email TEXT UNIQUE NOT NULL,
