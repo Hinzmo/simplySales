@@ -38,5 +38,6 @@ def register():
     db.session.commit()
     return jsonify({"code": "ACCOUNT_CREATED", "message": "Account successfully created."}), 201
 
+
     
-    
+

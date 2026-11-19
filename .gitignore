@@ -11,3 +11,4 @@ venv/
 # SQLite DB files
 *.db
 instance/
+/app/routes/.DS_Store
