@@ -2,6 +2,7 @@ import sqlite3
 from flask import Flask, current_app
 from app.db import db
 from app import config
+import time
 
 def init_db(app:{config}):
     db_path = app.config["DATABASE"]
@@ -10,10 +11,10 @@ def init_db(app:{config}):
     SCHEMA =(
     """
     CREATE TABLE IF NOT EXISTS users (
-        user_id INTEGER PRIMARY KEY,
+        id INTEGER PRIMARY KEY,
         name TEXT UNIQUE NOT NULL,
-        email TEXT UNIQUE NOT NULL,
-        is_admin BOOLEAN NOT NULL
+        password_hash TEXT UNIQUE NOT NULL,
+        created_at TIMESTAMP DEFAULT NOT NULL
     """
     );
     
