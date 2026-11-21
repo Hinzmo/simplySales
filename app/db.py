@@ -23,8 +23,12 @@ def init_db(app:{config}):
     db.close()
     
 def get_db():
-    if db not in "g":
-        db = db.app_config["DATABASE"]
+    if "db" not in g:
+        db_path = current_app.app.config["DATABASE"]
+        g.db = sqlite3.connect(db_path)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db       
             
     
     

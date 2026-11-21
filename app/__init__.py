@@ -1,15 +1,17 @@
-from flask import Flask
+from flask import Flask, current_app
 from app.extensions import db, migrate
 from app.config import Dev, Testing, Production
 import os
 from dotenv import load_dotenv
 from app.routes import bp as main_bp   
+import jwt
 
 def create_app(config_name: str = "development"):
     load_dotenv()
 
     app = Flask(__name__)
-    app.config["JWT_SECRET"] = os.environ["JWT_SECRET"]
+    app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
+    app.config["JWT_LIFETIME_MINUTES"] = 60   
     
     config_map = {
         "development": Dev,
