@@ -4,6 +4,7 @@ from app.config import Dev, Testing, Production
 import os
 from dotenv import load_dotenv
 from app.routes import bp as main_bp   
+from app.routes.auth import auth_bp
 import jwt
 
 def create_app(config_name: str = "development"):
@@ -28,6 +29,6 @@ def create_app(config_name: str = "development"):
     db.init_app(app)
     migrate.init_app(app, db)
 
-    app.register_blueprint(main_bp, url_prefix="")  
-
+    app.register_blueprint(main_bp, url_prefix="")
+    app.register_blueprint(auth_bp, url_prefix="")  # or "/auth" if you want /auth/login etc.
     return app
