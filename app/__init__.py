@@ -12,7 +12,7 @@ def create_app(config_name: str = "development"):
 
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
-    app.config["JWT_LIFETIME_MINUTES"] = 60   
+    app.config["JWT_LIFETIME_SECONDS"] = 900   
     
     config_map = {
         "development": Dev,

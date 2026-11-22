@@ -12,14 +12,14 @@ def _identity_from_request():
     identity is an error (write routes) or simply "anonymous" (read routes).
     """
     auth_header = request.headers.get("Authorization", "")
-   
+    result = {"status": "invalid", "user_id": None}
+
     if not auth_header.startswith("Bearer "):
-        return None
+        return result
 
     token = auth_header[len("Bearer "):].strip()
     if not token:
-        return None
-
+        return result
 
     try:
         claims = jwt.decode(
@@ -27,10 +27,14 @@ def _identity_from_request():
             current_app.config["JWT_SECRET_KEY"],
             algorithms=["HS256"],
         )
-    except Exception:
-        return None
+        user_id_str = claims.get("sub")
+        result["status"] = "ok"
+        result["user_id"] = user_id_str
+    except jwt.ExpiredSignatureError:
+        result["status"] = "expired"
+        return result
+    return result
 
-    return claims.get("sub")
     
 
 
@@ -39,15 +43,17 @@ def require_auth(f):
 
     @wraps(f)
     def wrapper(*args, **kwargs):
-        user_id_str = _identity_from_request()
-        if user_id_str is None:
-            return jsonify({"error": "authentication required"}), 401
+        identity = _identity_from_request()
+
+        if identity["status"] == "expired":
+            return jsonify({"code": "AUTH_ERROR", "message": "Token is expired"}), 401
+        elif identity["status"] != "ok":
+            return jsonify({"code": "AUTH_ERROR", "message": "Authentication error"}), 401
         else:
-            g.current_user_id = int(user_id_str)
-        return f(*args, **kwargs)
+            g.current_user_id = int(identity["user_id"])
+            return f(*args, **kwargs)
 
     return wrapper
-
 
 def optional_auth(f):
     """Soft auth: parse the token if present, but never reject the request.

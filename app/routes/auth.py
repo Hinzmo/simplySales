@@ -47,11 +47,12 @@ def login():
 
     # success path: build token
     expires_at = datetime.now(timezone.utc) + timedelta(
-        minutes=current_app.config["JWT_LIFETIME_MINUTES"]
+        seconds=current_app.config["JWT_LIFETIME_SECONDS"]
     )
 
     payload = {
         "sub": str(user.id),
+        "exp": expires_at
     }
 
     token = jwt.encode(
