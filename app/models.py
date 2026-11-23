@@ -8,6 +8,4 @@ class User(db.Model):
     username = db.Column(db.String, nullable=False, unique=True)
     password_hash = db.Column(db.String, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-        
-    
-    
+    role = db.Column(db.String, nullable=False, default="user")

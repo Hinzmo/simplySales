@@ -15,6 +15,7 @@ def register():
         return jsonify({"code":"VALIDATION_ERROR", "message": "Bad request."}), 400
     username = data.get("username")
     password= data.get("password")
+    role = data.get("role")
     existing = User.query.filter_by(username=username).first()
     
     if not username or len(username) < 8:
@@ -26,7 +27,7 @@ def register():
         
     
     password_hash = generate_password_hash(password)
-    user = User(username=username, password_hash=password_hash)
+    user = User(username=username, password_hash=password_hash, role=role)
 
     db.session.add(user)
     db.session.commit()
@@ -38,6 +39,7 @@ def login():
     data = request.get_json()
     username = data.get("username")
     password = data.get("password")
+    role = data.get("role")
     if username is None or password is None:
         return jsonify({"code": "VALIDATION_ERROR", "message": "Username and password required."}), 400
 
@@ -49,10 +51,10 @@ def login():
     expires_at = datetime.now(timezone.utc) + timedelta(
         seconds=current_app.config["JWT_LIFETIME_SECONDS"]
     )
-
     payload = {
         "sub": str(user.id),
-        "exp": expires_at
+        "exp": expires_at,
+        "role": user.role
     }
 
     token = jwt.encode(

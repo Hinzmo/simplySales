@@ -13,9 +13,14 @@ bp = Blueprint("main", __name__)
 def ping():
     return "ok"
 
-@bp.route("/health", methods=["GET"])
+@bp.route("/admin/server-health", methods=["GET"])
+@require_auth
 def health():
-    return {'status':'ok'}, 200
+    user = User.query.get(g.current_user_id)
+    if user.role != "admin":
+        return jsonify({"code":"VALIDATION_ERROR", "message": "Forbidden access"}), 403
+    if user.role == "admin":
+        return {'status':'ok'}, 200
 
 @bp.route("/sales", methods=["POST"])    
 @require_auth

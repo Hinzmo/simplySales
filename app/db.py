@@ -14,7 +14,8 @@ def init_db(app:{config}):
         id INTEGER PRIMARY KEY,
         name TEXT UNIQUE NOT NULL,
         password_hash TEXT UNIQUE NOT NULL,
-        created_at TIMESTAMP DEFAULT NOT NULL
+        created_at TIMESTAMP DEFAULT NOT NULL,
+        role TEXT NOT NULL DEFAULT="user"
     """
     );
     
