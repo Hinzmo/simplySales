@@ -9,6 +9,7 @@ class User(db.Model):
     password_hash = db.Column(db.String, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     role = db.Column(db.String, nullable=False, default="user")
+    companies = db.relationship("Company", back_populates="owner")
     
 class Company(db.Model):
     __tablename__ = "companies"
@@ -18,4 +19,4 @@ class Company(db.Model):
     contact = db.Column(db.String)
     revenue = db.Column(db.Integer)
     owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    
+    owner = db.relationship("User", back_populates="companies")
