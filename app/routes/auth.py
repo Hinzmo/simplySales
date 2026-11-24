@@ -15,7 +15,6 @@ def register():
         return jsonify({"code":"VALIDATION_ERROR", "message": "Bad request."}), 400
     username = data.get("username")
     password= data.get("password")
-    role = data.get("role")
     existing = User.query.filter_by(username=username).first()
     
     if not username or len(username) < 8:
@@ -27,7 +26,7 @@ def register():
         
     
     password_hash = generate_password_hash(password)
-    user = User(username=username, password_hash=password_hash, role=role)
+    user = User(username=username, password_hash=password_hash, role="user")
 
     db.session.add(user)
     db.session.commit()

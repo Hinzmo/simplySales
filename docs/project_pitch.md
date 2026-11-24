@@ -12,3 +12,7 @@ We can build a very reliable and clear CRM for a sales department. Every person 
 - Important contact(s)
 - Industry / type
 - Deal status: open | pending | closed
+
+## Database Tables and Fields
+
+- User, users
