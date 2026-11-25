@@ -98,9 +98,15 @@ def list_all():
     
     return jsonify(payload), 200
    
-   
-    #if username or password is wrong return same generic 401, invalid credentials to avoid guessing
-    
-    #If everything is correct return simple {"status" : "ok"}
-    
+from app.models import Company # Make sure to import Company
 
+@bp.route("/companies/<int:company_id>", methods=["GET"])
+@require_auth
+def get_by_id(company_id):
+    query = Company.query.filter_by(id=company_id).first()
+    if query is None:
+        return jsonify({"code": "NOT_FOUND", "message": "Nothing found."}), 404
+    return jsonify({"name": query.name,
+                    "contact": query.contact}), 200
+
+   
