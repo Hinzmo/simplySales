@@ -18,5 +18,5 @@ class Company(db.Model):
     name = db.Column(db.String, nullable=False)
     contact = db.Column(db.String)
     revenue = db.Column(db.Integer)
-    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"))
     owner = db.relationship("User", back_populates="companies")

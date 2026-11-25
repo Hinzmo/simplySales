@@ -2,7 +2,7 @@ import jwt
 from flask import Blueprint, jsonify, request, current_app, g
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import check_password_hash, generate_password_hash
-from app.models import User
+from app.models import User, Company
 from app.middleware.require_auth import require_auth
 from app.extensions import db
 
@@ -47,7 +47,58 @@ def update_username():
     profile = {"username": user.username, "created_at": user.created_at}
     return jsonify(profile), 200
     
+@bp.route("/companies", methods=["POST"])
+@require_auth
+def create_company():
+    data = request.get_json()
+    if not data:
+        return jsonify({
+        "code": "BAD_REQUEST",
+        "message": "Must include name, contact, revenue."
+    }), 400
         
+    name = data.get("name")
+    contact = data.get("contact")
+    revenue = data.get("revenue")
+    owner = g.current_user_id
+    if not name or not contact or revenue is None:
+        return jsonify({
+        "code": "BAD_REQUEST",
+        "message": "Must include name, contact, and revenue."
+    }), 400 
+    company = Company(
+        name=name,
+        contact=contact,
+        revenue=revenue,
+        owner_id=owner
+    )
+    db.session.add(company)
+    db.session.commit()
+    
+    return jsonify({"name": company.name,
+                    "contact": company.contact,
+                    "revenue": company.revenue,
+                    "owner_id": company.owner_id}), 201
+    
+@bp.route("/companies", methods=["GET"])
+@require_auth
+def list_all():
+    companies = Company.query.filter_by(owner_id=g.current_user_id).all()
+    
+    payload = [
+        {
+            "id": c.id,
+            "name": c.name,
+            "contact": c.contact,
+            "revenue": c.revenue,
+            "owner_id": c.owner_id,
+        }
+        for c in companies
+    ]
+    
+    return jsonify(payload), 200
+   
+   
     #if username or password is wrong return same generic 401, invalid credentials to avoid guessing
     
     #If everything is correct return simple {"status" : "ok"}

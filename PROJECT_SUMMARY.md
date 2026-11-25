@@ -1,26 +1,31 @@
 Core Resource:
 
-Company / Account (sales CRM accounts). Tracks company name, important contacts, industry/type, and deal status (open, pending, closed). Each company is strictly owned by a single salesperson so users only see their own accounts (docs/project_pitch.md).
+Company / Account: Stores company details (name, contact, revenue) scoped to a specific salesperson via owner_id. Sales reps only see and manage their own client accounts.
 
-Current Models:
+Current Models (app/models.py):
 
-User is currently the only model (app/models.py): id, username, password_hash, created_at, and role. The core company model has not yet been defined in code.
+User: id, username, password_hash, created_at, role.
+Company: id, name, contact, revenue, owner_id (foreign key referencing users.id).
+(Successfully generated and applied in migration 401a26a59699_add_companies_table.py).
 
 How Auth Works:
 
-Stateless JWTs via Authorization: Bearer <token> headers (no session cookies).
-Tokens issued by: POST /login in app/routes/auth.py, containing sub (user ID), exp (15-minute expiration), and role.
-Route protection: The @require_auth decorator in app/middleware/require_auth.py decodes the token and sets g.current_user_id.
+Stateless JWTs via Authorization: Bearer <token> headers.
+Token issuance: POST /login in app/routes/auth.py generates a 15-minute token with claims for sub (user ID) and role.
+Route protection: The @require_auth decorator in app/middleware/require_auth.py decodes the Bearer token and assigns g.current_user_id.
 
 Where Files Live:
 
-App factory & configs: app/init.py, app/config.py, app/extensions.py
-Database models: app/models.py
-Auth routes & middleware: app/routes/auth.py, app/middleware/require_auth.py
-Main API routes: app/routes/init.py
-Pitch & specs: docs/project_pitch.md
-Database migrations: migrations/
+App Factory & Configuration: app/init.py, app/config.py, app/extensions.py
+Models: app/models.py (User, Company)
+Auth & Middleware: app/routes/auth.py, app/middleware/require_auth.py
+API Routes: app/routes/init.py
+Migrations: migrations/
+Project Pitch: docs/project_pitch.md
 
-Next Step:
+Next Step You're On:
 
-Define the core resource model (Company) with user ownership in app/models.py (including an owner_id foreign key referencing users.id), generate and apply the migration with Flask-Migrate, and create the user-scoped CRUD routes (e.g. POST /companies, GET /companies).
+Build the user-scoped CRUD endpoints for companies in app/routes/init.py (or a new app/routes/companies.py blueprint):
+POST /companies – create a company assigned automatically to g.current_user_id.
+GET /companies – return only companies where owner_id == g.current_user_id.
+GET/PUT/DELETE /companies/<id> – retrieve, update, or remove a company with an ownership check (ensuring users cannot view or mutate another rep's accounts).
