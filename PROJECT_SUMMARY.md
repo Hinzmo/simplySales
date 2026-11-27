@@ -26,4 +26,4 @@ Project Pitch: docs/project_pitch.md
 Next Step You're On:
 
 Build the user-scoped CRUD endpoints for companies in app/routes/init.py (or a new app/routes/companies.py blueprint):
-GET/PUT/DELETE /companies/<id> – retrieve, update, or remove a company with an ownership check (ensuring users cannot view or mutate another rep's accounts, ownership checks aren't there yet).
+GET/PUT/DELETE /companies/<id> – retrieve, update, or remove a company with an ownership check (ensuring users cannot view or mutate another rep's accounts, ownership checks aren't there yet). Added PATCH/DELETE for companies and document pre-ownership behavior

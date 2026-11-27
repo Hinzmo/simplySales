@@ -103,11 +103,11 @@ from app.models import Company # Make sure to import Company
 @bp.route("/companies/<int:company_id>", methods=["GET"])
 @require_auth
 def get_by_id(company_id):
-    query = Company.query.filter_by(id=company_id).first()
-    if query is None:
-        return jsonify({"code": "NOT_FOUND", "message": "Nothing found."}), 404
-    return jsonify({"name": query.name,
-                    "contact": query.contact}), 200
+    company = ownership_check(company_id)
+    if company is None:
+        return jsonify({"code":"NOT_FOUND", "message": "Not found."}), 404
+    return jsonify({"name": company.name,
+                    "contact": company.contact}), 200
 
    
 @bp.route("/companies/<int:company_id>", methods=["PATCH"])
@@ -117,10 +117,9 @@ def update_account(company_id):
 
     if not data:
         return jsonify({"code":"BAD_REQUEST", "message":"Field cannot be empty."}), 400
-    company = Company.query.filter_by(id=company_id).first()
-
+    company = ownership_check(company_id)
     if company is None:
-        return jsonify({"code":"NOT_FOUND", "message":"Not found."}), 404 
+        return jsonify({"code":"NOT_FOUND","message":"Not found."}), 404
     if "name" in data:
         company.name = data["name"]
     if "contact" in data:
@@ -141,10 +140,22 @@ def update_account(company_id):
 @bp.route("/companies/<int:company_id>", methods=["DELETE"])
 @require_auth
 def delete_account(company_id):
-    company = Company.query.filter_by(id=company_id).first()
+    company = ownership_check(company_id)
     if company is None:
         return jsonify({"code":"NOT_FOUND", "message":"Not found."}), 404
+    
     db.session.delete(company)
     db.session.commit()
     return "", 204
- 
+
+def ownership_check(company_id):
+   company = Company.query.filter_by(id=company_id).first()
+   if company is None:
+       return None
+   user = User.query.get(g.current_user_id)
+   if user.role == "admin":
+       return company
+   if company.owner_id == g.current_user_id:
+       return company
+   else:
+       return None   
