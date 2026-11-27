@@ -110,3 +110,41 @@ def get_by_id(company_id):
                     "contact": query.contact}), 200
 
    
+@bp.route("/companies/<int:company_id>", methods=["PATCH"])
+@require_auth
+def update_account(company_id):
+    data = request.get_json()
+
+    if not data:
+        return jsonify({"code":"BAD_REQUEST", "message":"Field cannot be empty."}), 400
+    company = Company.query.filter_by(id=company_id).first()
+
+    if company is None:
+        return jsonify({"code":"NOT_FOUND", "message":"Not found."}), 404 
+    if "name" in data:
+        company.name = data["name"]
+    if "contact" in data:
+        company.contact = data["contact"]
+    if "revenue" in data:
+        company.revenue = data["revenue"]
+
+    db.session.commit()
+
+    return jsonify({
+    "id": company.id,
+    "name": company.name,
+    "contact": company.contact,
+    "revenue": company.revenue,
+    "owner_id": company.owner_id,
+        }), 200
+
+@bp.route("/companies/<int:company_id>", methods=["DELETE"])
+@require_auth
+def delete_account(company_id):
+    company = Company.query.filter_by(id=company_id).first()
+    if company is None:
+        return jsonify({"code":"NOT_FOUND", "message":"Not found."}), 404
+    db.session.delete(company)
+    db.session.commit()
+    return "", 204
+ 
