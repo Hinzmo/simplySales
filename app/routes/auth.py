@@ -44,7 +44,7 @@ def login():
 
     user = User.query.filter_by(username=username).first()
     if user is None or not check_password_hash(user.password_hash, password):
-        return jsonify({"code": "VALIDATION_ERROR"}), 401
+        return jsonify({"code": "AUTHENTICATION_ERROR", "message": "Username and password required."}), 401
 
     # success path: build token
     expires_at = datetime.now(timezone.utc) + timedelta(
@@ -63,3 +63,4 @@ def login():
     )
 
     return jsonify({"access_token": token}), 200
+
