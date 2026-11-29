@@ -7,6 +7,7 @@ from app.routes import bp as main_bp
 from app.routes.auth import auth_bp
 import jwt
 from werkzeug.security import generate_password_hash
+from app.routes.companies import companies_bp
 
 def create_app(config_name: str = "development"):
     load_dotenv()
@@ -65,6 +66,6 @@ def create_app(config_name: str = "development"):
         db.session.commit()
     app.register_blueprint(main_bp, url_prefix="")
     app.register_blueprint(auth_bp, url_prefix="")  # or "/auth" if you want /auth/login etc.
-    
+    app.register_blueprint(companies_bp, url_prefix="")
     
     return app
