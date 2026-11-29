@@ -5,8 +5,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.models import User, Company
 from app.middleware.require_auth import require_auth
 from app.extensions import db
-
-
+from math import ceil 
 bp = Blueprint("main", __name__)
 
 @bp.route("/ping", methods=["GET"])
@@ -74,9 +73,77 @@ def create_company():
 @bp.route("/companies", methods=["GET"])
 @require_auth
 def list_all():
-    companies = Company.query.filter_by(owner_id=g.current_user_id).all()
+    page_raw = request.args.get("page", "1")
+    per_page_raw = request.args.get("per_page", "10")
+
+    # validate page
+    try:
+        page = int(page_raw)
+        if page < 1:
+            error = {
+                "code": "VALIDATION_ERROR",
+                "message": "Request Validation Error",
+                "fields": {
+                    "page": ["Must be a positive integer"]
+                }
+            }
+            return jsonify(error), 400
+    except ValueError:
+        error = {
+            "code": "VALIDATION_ERROR",
+            "message": "Request Validation Error",
+            "fields": {
+                "page": ["Must be a positive integer"]
+            }
+        }
+        return jsonify(error), 400
+
+    # validate per_page
+    try:
+        per_page = int(per_page_raw)
+        if per_page < 1:
+            error = {
+                "code":"VALIDATION_ERROR",
+                "message": "Request Validation Error",
+                "fields": {
+                    "per_page": ["Must be a positive integer"]
+                }
+            }
+            return jsonify(error), 400
+    except ValueError:
+        error = {
+            "code": "VALIDATION_ERROR",
+            "message":"Request Validation Error",
+            "fields": {
+                "per_page": ["Must be a positive integer"]
+            }
+        }
+        return jsonify(error), 400
+
+    # (for now) still your old query
+    offset = (page - 1) * per_page
+
+    base_query = Company.query.filter_by(owner_id=g.current_user_id)
+    companies = (
+        base_query.order_by(Company.id.asc())
+        .limit(per_page)
+        .offset(offset)
+        .all()
+)   
+    total = base_query.count()
+    pages = ceil(total / per_page) if total > 0 else 1
     
-    payload = [
+    
+    companies = (
+    base_query
+    .order_by(Company.id.asc())
+    .limit(per_page)
+    .offset(offset)
+    .all()
+)
+
+# 6) items list
+    items = [
         {
             "id": c.id,
             "name": c.name,
@@ -86,9 +153,18 @@ def list_all():
         }
         for c in companies
     ]
-    
-    return jsonify(payload), 200
-   
+
+    # 7) response with metadata
+    response_body = {
+        "items": items,
+        "page": page,
+        "per_page": per_page,
+        "total": total,
+        "pages": pages,
+    }
+
+    return jsonify(response_body), 200
+       
 from app.models import Company # Make sure to import Company
 
 @bp.route("/companies/<int:company_id>", methods=["GET"])
