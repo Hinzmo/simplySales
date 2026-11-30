@@ -140,7 +140,6 @@ def list_all():
 
     return jsonify(response_body), 200
        
-from app.models import Company, User # Make sure to import Company
 
 @companies_bp.route("/companies/<int:company_id>", methods=["GET"])
 @require_auth
@@ -170,19 +169,18 @@ def update_account(company_id):
     
     company = ownership_check(company_id)
     
-    if ownership_check(company) != True:
-        return jsonify(error_body), 403
+    
     
     if company is None:
-        return jsonify({"code":"NOT_FOUND","message":"Not found."}), 404
+        return jsonify({"code": "NOT_FOUND", "message": "Not found."}), 404
+    
     if "name" in data:
         company.name = data["name"] 
     if "contact" in data:
         company.contact = data["contact"]
     if "revenue" in data:
         company.revenue = data["revenue"]
-
-        db.session.commit()
+    db.session.commit()
 
     return jsonify({
         "id": company.id,
