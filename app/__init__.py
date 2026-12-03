@@ -26,10 +26,10 @@ def create_app(config_name: str = "development"):
         
     @app.errorhandler(403)
     def handle_error_403(error):
-        error_body ={
+        error ={
         "code": "FORBIDDEN",
         "message": "You don't have access to this resource."}
-        jsonify(error_body), 403 
+        jsonify(error), 403 
     
     @app.errorhandler(404)
     def handle_error_404(error):

@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://USERNAME_EX:PASSWORD_EX@db:5432/DB_EX
+      JWT_SECRET_KEY: "DEVPASS"
+    depends_on:
+      db:
+        condition: service_healthy
+      
+    
+
+    # web config later
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: USERNAME_EX
+      POSTGRES_PASSWORD: PASSWORD_EX
+      POSTGRES_DB: DB_EX
+           
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U USERNAME_EX -d DB_EX"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+volumes:
+  pg_data:

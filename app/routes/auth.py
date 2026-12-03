@@ -40,18 +40,23 @@ def login():
     password = data.get("password")
     role = data.get("role")
     if username is None or password is None:
-        return jsonify({"code": "VALIDATION_ERROR", "message": "Username and password required."}), 400
+        return jsonify({"code": "AUTHENTICATION_ERROR", "message": "Username and password required."}), 400
 
     user = User.query.filter_by(username=username).first()
-    if user is None or not check_password_hash(user.password_hash, password):
-        return jsonify({"code": "AUTHENTICATION_ERROR", "message": "Username and password required."}), 401
-
-    # success path: build token
+    if user is None:
+        return jsonify({"code":"AUTHENTICATION_ERROR", "message": "Username and password required." }), 401
+    
+    password_hash = check_password_hash(user.password_hash, password)
+    
+    if not password_hash:
+        return jsonify({"code":"AUTHENTICATION_ERROR", "message": "Username or password incorrect." }), 401
+ 
+    
     expires_at = datetime.now(timezone.utc) + timedelta(
         seconds=current_app.config["JWT_LIFETIME_SECONDS"]
     )
     payload = {
-        "sub": str(user.id),
+        "sub": user.id,
         "exp": expires_at,
         "role": user.role
     }

@@ -6,17 +6,17 @@ class Config:
  
 class Dev(Config): 
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        "sqlite:///dev_sales.db"
-    )
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL",
+        "DATABASE_PATH_DEV")
 
 class Testing(Config):
-    SQLALCHEMY_DATABASE_URI = "sqlite:///test_sales.db"
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "DATABASE_URL","DATABASE_PATH_TEST")
     DEBUG = True
     
 class Production(Config):
-    SQLALCHEMY_DATABASE_URI = "sqlite:///prod_sales.db"
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "DATABASE_URL", "DATABASE_PATH_PROD")
     DEBUG = True
     
     

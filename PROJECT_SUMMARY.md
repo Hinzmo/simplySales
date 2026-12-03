@@ -27,4 +27,4 @@ Next Step You're On:
 
 Build the user-scoped CRUD endpoints for companies in app/routes/init.py (or a new app/routes/companies.py blueprint):
 GET/PUT/DELETE /companies/<id> – retrieve, update, or remove a company with an ownership check (ensuring users cannot view or mutate another rep's accounts, ownership checks aren't there yet). Added PATCH/DELETE for companies and document pre-ownership behavior. Updated: Added ownership so boundaries for users are real now. Added in format 400,403 and 404 responses for clear and consistent information.
-Added pagination. Refactored to separate routes
+Added pagination. Refactored to separate routes. dockerfiles and container along with the ignore files 

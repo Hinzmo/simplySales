@@ -7,6 +7,7 @@ from app.middleware.require_auth import require_auth
 from app.extensions import db
 from math import ceil 
 bp = Blueprint("main", __name__)
+from dotenv import load_dotenv
 
 @bp.route("/ping", methods=["GET"])
 def ping():
