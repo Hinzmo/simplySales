@@ -1,5 +1,7 @@
 # Python cache
 __pycache__/
+*.pyc
+.pytest_cache/
 
 # Virtual envs
 venv/
@@ -10,5 +12,8 @@ venv/
 
 # SQLite DB files
 *.db
+*.sqlite3
 instance/
-/app/routes/.DS_Store
+
+# macOS Finder metadata
+.DS_Store

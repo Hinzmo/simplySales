@@ -1,15 +1,13 @@
 from functools import wraps
-from flask import request, jsonify, g
+from flask import request, jsonify, g, current_app
 import jwt
-from flask import current_app
 
 
 def _identity_from_request():
     """Decode the Bearer token if one is present and valid.
 
-    Returns the user dict on success, or None when there is no token or the
-    token is missing/invalid. Never raises — callers decide whether a missing
-    identity is an error (write routes) or simply "anonymous" (read routes).
+    Returns a dict with `status` ('ok', 'expired', or 'invalid') and `user_id`
+    (int when valid, else None). Never raises on malformed or expired tokens.
     """
     auth_header = request.headers.get("Authorization", "")
     result = {"status": "invalid", "user_id": None}
@@ -27,15 +25,14 @@ def _identity_from_request():
             current_app.config["JWT_SECRET_KEY"],
             algorithms=["HS256"],
         )
-        user_id_str = claims.get("sub")
+        result["user_id"] = int(claims["sub"])
         result["status"] = "ok"
-        result["user_id"] = user_id_str
     except jwt.ExpiredSignatureError:
         result["status"] = "expired"
-        return result
-    return result
+    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
+        result["status"] = "invalid"
 
-    
+    return result
 
 
 def require_auth(f):
@@ -47,25 +44,25 @@ def require_auth(f):
 
         if identity["status"] == "expired":
             return jsonify({"code": "AUTH_ERROR", "message": "Token is expired"}), 401
-        elif identity["status"] != "ok":
+        if identity["status"] != "ok":
             return jsonify({"code": "AUTH_ERROR", "message": "Authentication error"}), 401
-        else:
-            g.current_user_id = int(identity["user_id"])
-            return f(*args, **kwargs)
+
+        g.current_user_id = identity["user_id"]
+        return f(*args, **kwargs)
 
     return wrapper
+
 
 def optional_auth(f):
     """Soft auth: parse the token if present, but never reject the request.
 
-    Read routes use this so an anonymous caller still gets public data, while a
-    signed-in caller is recognised and can be shown their own private recipes.
-    `g.current_user` is the user dict when a valid token was sent, else None.
+    `g.current_user` is the identity dict when a valid token was sent, else None.
     """
 
     @wraps(f)
     def wrapper(*args, **kwargs):
-        g.current_user = _identity_from_request()
+        identity = _identity_from_request()
+        g.current_user = identity if identity["status"] == "ok" else None
         return f(*args, **kwargs)
 
     return wrapper

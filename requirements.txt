@@ -16,6 +16,5 @@ tomli==2.5.0
 typing_extensions==4.16.0
 Werkzeug==3.1.9
 zipp==3.23.1
-blueprint==3.4.2
 gunicorn
 psycopg[binary]

@@ -1,7 +1,13 @@
-.env 
+.env
 venv
 .venv
-instance/ 
+instance/
 .git
 __pycache__/
+.pytest_cache/
+*.db
 *.sqlite3
+.DS_Store
+docs/
+README.md
+PROJECT_SUMMARY.md
