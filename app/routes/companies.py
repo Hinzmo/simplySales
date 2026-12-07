@@ -16,10 +16,6 @@ def create_company():
         return jsonify({
             "code": "VALIDATION_ERROR",
             "message": "Request Validation Error",
-            "fields": {
-                "name": ["This field is required"],
-                "revenue": ["Revenue must be an integer"],
-            },
         }), 400
 
     name = data.get("name")
@@ -31,19 +27,8 @@ def create_company():
         return jsonify({
             "code": "VALIDATION_ERROR",
             "message": "Request Validation Error",
-            "fields": {
-                "name": ["This field is required"],
-            },
-        }), 400
-    if isinstance(revenue, bool) or not isinstance(revenue, int):
-        return jsonify({
-            "code": "VALIDATION_ERROR",
-            "message": "Request Validation Error",
-            "fields": {
-                "revenue": ["Revenue must be an integer"],
-            },
-        }), 400
-
+        })
+    
     company = Company(
         name=name,
         contact=contact,
@@ -75,14 +60,12 @@ def list_all():
             error = {
                 "code": "VALIDATION_ERROR",
                 "message": "Request Validation Error",
-                "fields": {"page": ["Must be a positive integer"]},
             }
             return jsonify(error), 400
     except ValueError:
         error = {
             "code": "VALIDATION_ERROR",
             "message": "Request Validation Error",
-            "fields": {"page": ["Must be a positive integer"]},
         }
         return jsonify(error), 400
 
@@ -93,14 +76,12 @@ def list_all():
             error = {
                 "code": "VALIDATION_ERROR",
                 "message": "Request Validation Error",
-                "fields": {"per_page": ["Must be a positive integer"]},
             }
             return jsonify(error), 400
     except ValueError:
         error = {
             "code": "VALIDATION_ERROR",
             "message": "Request Validation Error",
-            "fields": {"per_page": ["Must be a positive integer"]},
         }
         return jsonify(error), 400
 
