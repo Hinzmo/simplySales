@@ -12,18 +12,13 @@ companies_bp = Blueprint("companies", __name__)
 @require_auth
 def create_company():
     data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({
-            "code": "VALIDATION_ERROR",
-            "message": "Request Validation Error",
-        }), 400
 
     name = data.get("name")
     contact = data.get("contact")
     revenue = data.get("revenue")
     owner = g.current_user_id
 
-    if not name or not contact or revenue is None:
+    if not name or not contact is None:
         return jsonify({
             "code": "VALIDATION_ERROR",
             "message": "Request Validation Error",
