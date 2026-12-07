@@ -18,11 +18,11 @@ def create_company():
     revenue = data.get("revenue")
     owner = g.current_user_id
 
-    if not name or not contact is None:
+    if not data:
         return jsonify({
             "code": "VALIDATION_ERROR",
             "message": "Request Validation Error",
-        })
+        }), 400
     
     company = Company(
         name=name,
