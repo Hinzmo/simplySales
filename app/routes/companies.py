@@ -138,22 +138,15 @@ def get_by_id(company_id):
 @require_auth
 def update_account(company_id):
     data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"code": "VALIDATION_ERROR", "message": "Request Validation Error"}), 400
 
     company = ownership_check(company_id)
     if company is None:
         return jsonify({"code": "NOT_FOUND", "message": "Not found."}), 404
-
     if "name" in data:
-        if not data["name"]:
-            return jsonify({"code": "VALIDATION_ERROR", "message": "Name cannot be empty."}), 400
         company.name = data["name"]
     if "contact" in data:
         company.contact = data["contact"]
     if "revenue" in data:
-        if isinstance(data["revenue"], bool) or not isinstance(data["revenue"], int):
-            return jsonify({"code": "VALIDATION_ERROR", "message": "Revenue must be an integer."}), 400
         company.revenue = data["revenue"]
     db.session.commit()
 
