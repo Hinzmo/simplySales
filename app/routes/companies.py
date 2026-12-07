@@ -139,6 +139,8 @@ def get_by_id(company_id):
 def update_account(company_id):
     data = request.get_json(silent=True)
 
+    if not company_id:
+        return jsonify({"code": "VALIDATION_ERROR", "message": "Company id required."}), 400
     company = ownership_check(company_id)
     if company is None:
         return jsonify({"code": "NOT_FOUND", "message": "Not found."}), 404
